@@ -11,66 +11,67 @@
 /* VOICE work, money tool shown to new consultants on a call
    IDEA a sports-federation style scoreboard: pick your target, see the tickets it takes
    PICTURE a climbing staircase of monthly pay vs tickets sold, your target marked on it
-   COLOUR sky field on top, white below, ink navy, orange for the point that matters
-   TYPE Outfit 600 display + Inter text
+   COLOUR Trevolution look: white field, ink #10131A, light grey cards, yellow #FFD13F for the point that matters
+   TYPE Montserrat (closest free match to Metropolis), 700 display + 400/500 text
    LAYOUT laptop: sky band with goal + result, then chart left / breakdown right; phone: stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sky:light-dark(#4fb3e8,#16466b);--skyink:light-dark(#0b2340,#ffffff);--soft:light-dark(#eef6fc,#12243a);--line:light-dark(#d5e3ef,#24405f);--mute:light-dark(#4d6178,#9fb2c8);--acc:#ff7a1a;--new:light-dark(#2a8fd0,#5cbcf0);--bq:light-dark(#9fd6f5,#2f6f99);--ret:light-dark(#10223a,#e8eef6);--bon:#ff7a1a}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131a);--ink:light-dark(#10131a,#eef0f4);--sky:light-dark(#f5f7fa,#181c25);--skyink:light-dark(#10131a,#ffffff);--soft:light-dark(#f5f7fa,#181c25);--line:light-dark(#ebeef5,#2a303c);--mute:light-dark(#62666e,#a6aab2);--acc:#ffd13f;--new:light-dark(#10131a,#eef0f4);--bq:light-dark(#a6aab2,#5d6370);--ret:#ffd13f;--bon:light-dark(#3d7bf7,#6f9cff);--font:"Metropolis",Montserrat,Arial,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.big{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip}
+h1,h2,h3,.big{font-family:var(--font);letter-spacing:-.02em;line-height:1.1;margin:0}
 h1{font-size:clamp(32px,4.4vw,50px);font-weight:700}
-h2{font-size:clamp(26px,3vw,34px);font-weight:600;margin-bottom:8px}
-h3{font-size:20px;font-weight:600}
+h2{font-size:clamp(24px,2.8vw,32px);font-weight:700;margin-bottom:8px}
+h3{font-size:19px;font-weight:700}
 p{margin:.4em 0}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-.hero{background:var(--sky);color:var(--skyink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem)}
+.hero{background:var(--sky);color:var(--skyink);margin:calc(env(safe-area-inset-top,0px) + 12px) 12px 0;border-radius:32px;padding-top:2.4rem}
+.chip{display:inline-block;background:var(--acc);color:#10131a;font-weight:600;font-size:13px;padding:6px 14px;border-radius:999px;margin-bottom:18px}
 .hero .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
 .lede{font-size:17px;max-width:34em;margin-top:12px}
 .goal label{font-weight:600;display:block;margin-bottom:6px}
-.goalnum{font-family:Outfit;font-size:clamp(48px,7vw,80px);font-weight:700;line-height:1;white-space:nowrap}
+.goalnum{font-family:var(--font);text-decoration:underline 8px var(--acc);text-underline-offset:10px;text-decoration-skip-ink:none;font-size:clamp(48px,7vw,80px);font-weight:700;line-height:1;white-space:nowrap}
 .goalnum small{font-size:.32em;font-weight:500}
-input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+input[type=range]{width:100%;accent-color:var(--ink);height:44px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
-.tabs button{font:600 15px Inter;padding:10px 14px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;min-height:44px}
-.tabs button[aria-pressed=true]{background:var(--skyink);color:var(--sky)}
-.answer{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px 28px;border-top:2px solid currentColor;padding-top:16px}
+.tabs button{font:600 15px var(--font);padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:inherit;cursor:pointer;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.answer{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px 28px;border-top:1px solid var(--line);padding-top:20px}
 .answer div{font-size:15px}
-.answer b{display:block;font-family:Outfit;font-size:clamp(30px,3.4vw,42px);font-weight:700;line-height:1.1;margin-bottom:4px}
+.answer b{display:block;font-family:var(--font);font-size:clamp(30px,3.4vw,42px);font-weight:700;line-height:1.1;margin-bottom:4px}
 .answer b small{font-size:.5em;font-weight:600;margin-left:.25em;white-space:nowrap}
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
 .fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px Inter;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg text{font:13px var(--font);fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .cap{font-size:14px;color:var(--mute)}
-.nudge{background:var(--acc);color:#1a0d00;border-radius:10px;padding:12px 16px;font-weight:600;margin-top:12px}
+.nudge{background:var(--acc);color:#10131a;border-radius:20px;padding:12px 16px;font-weight:600;margin-top:12px}
 .parts .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:12px 0}
-.parts .bar{grid-column:1/-1;height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.parts .bar{grid-column:1/-1;height:12px;background:var(--soft);border-radius:999px;overflow:hidden}
 .parts .bar i{display:block;height:100%}
 .parts .v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .parts .note{grid-column:1/-1;font-size:13px;color:var(--mute)}
-.panel{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}
+.panel{background:var(--soft);border:0;border-radius:24px;padding:20px 22px;margin-top:14px}
 details.panel summary{cursor:pointer;font-weight:600;min-height:32px}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;margin-top:10px}
 .ctl label{font-size:14px}
 .ctl output{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ctl input{grid-column:1/-1;height:32px}
 .ctl.off{opacity:.45}
-select{font:16px Inter;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.alt{background:var(--soft)}
+select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.alt{background:var(--soft);margin:0 12px;border-radius:32px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:clamp(20px,3vw,44px);align-items:start}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
 .ladder .step{display:grid;grid-template-columns:10em minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.ladder .step b{font-family:Outfit;font-size:18px}
+.ladder .step b{font-family:var(--font);font-size:18px}
 .ladder .step small{display:block;color:var(--mute);font-size:13px}
-.ladder .track{height:22px;background:var(--soft);border-radius:4px;overflow:hidden;display:flex}
+.ladder .track{height:22px;background:var(--bg);border-radius:999px;overflow:hidden;display:flex}
 .ladder .track i{display:block;height:100%}
 .ladder .amt{font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px}
-.q{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.q{border:1px solid var(--line);border-radius:24px;padding:18px;background:var(--bg)}
 .q p{font-weight:500}
-.q button{display:block;width:100%;text-align:left;font:15px Inter;padding:10px 12px;margin-top:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.q button{display:block;width:100%;text-align:left;font:15px var(--font);padding:10px 16px;margin-top:8px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
 .q button.ok{border-color:#1f9d55;background:color-mix(in srgb,#1f9d55 14%,var(--bg))}
 .q button.no{border-color:#d2452f;background:color-mix(in srgb,#d2452f 12%,var(--bg))}
 .q .why{font-size:14px;color:var(--mute);margin-top:10px}
@@ -78,15 +79,8 @@ select{font:16px Inter;padding:8px;border-radius:8px;border:1px solid var(--line
 .gloss dt{font-weight:600;margin-top:14px}
 .gloss dd{margin:2px 0 0;color:var(--mute);font-size:15px}
 .fine{font-size:13px;color:var(--mute);max-width:70em}
-@media(max-width:860px){.hero .top,.main,.two{grid-template-columns:minmax(0,1fr)}.ladder .step{grid-template-columns:7.5em minmax(0,1fr) 5em}}
+@media(max-width:860px){.hero .top,.main,.two{grid-template-columns:minmax(0,1fr)}.ladder .step{grid-template-columns:7.5em minmax(0,1fr) 5em}.hero,.alt{margin-inline:8px;border-radius:24px}}
 @media(prefers-reduced-motion:no-preference){.parts .bar i,.ladder .track i{transition:width .35s}}
-/* Trevolution look: white, ink, brand yellow, Montserrat */
-:root{--ink:light-dark(#10131a,#eef0f4);--bg:light-dark(#ffffff,#10131a);--soft:light-dark(#f5f7fa,#181c25);--line:light-dark(#ebeef5,#2a303c);--mute:light-dark(#62666e,#a6aab2);--acc:#ffd13f;--new:light-dark(#10131a,#eef0f4);--bq:light-dark(#a6aab2,#5d6370);--ret:#ffd13f;--bon:#2e9935;--sky:light-dark(#f5f7fa,#181c25);--skyink:light-dark(#10131a,#ffffff)}
-*{font-family:Montserrat,Arial,sans-serif}
-.panel,.q,.nudge{border-radius:20px}
-.nudge{color:#10131a}
-.answer{border-top-width:1px}
-.q button{border-radius:14px}
 </style>
 </head>
 <body>
@@ -95,6 +89,7 @@ select{font:16px Inter;padding:8px;border-radius:8px;border:1px solid var(--line
  <div class="wrap">
   <div class="top">
    <div>
+    <span class="chip">Commission planner · Call to Book</span>
     <h1>How much do you want to earn?</h1>
     <p class="lede">Pick a monthly goal. See how many tickets it takes and where those sales can come from: new leads, the Bonus Queue and clients you bring yourself.</p>
    </div>
@@ -253,7 +248,7 @@ function drawLadder(){
  for(let v=0;v<=ymax;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
  const xs=xmax>80?20:xmax>40?10:5;for(let v=0;v<=xmax;v+=xs)if(W>520||v%(xs*2)===0)g+=`<text x="${x(v)}" y="${H-12}" text-anchor="middle">${v}</text>`;
  let mk='';if(t!==null){const tx=x(t),ty=y(pts[t]),r=tx>W*.6;mk=`<line x1="${tx}" x2="${tx}" y1="${ty}" y2="${y(0)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${tx}" cy="${ty}" r="7" fill="var(--acc)" stroke="var(--bg)" stroke-width="3"/><text x="${tx+(r?-12:12)}" y="${ty-12}" text-anchor="${r?'end':'start'}" style="fill:var(--ink);font-weight:600">${t} tickets → ${fmt(pts[t])}</text>`}
- box.innerHTML=`<svg role="img" aria-label="Monthly commission by tickets sold">${g}<path d="${area}" fill="var(--new)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--new)" stroke-width="2.5"/><line x1="${L}" x2="${W-R}" y1="${y(target)}" y2="${y(target)}" stroke="var(--acc)" stroke-width="1.5"/><text x="${L+8}" y="${y(target)-8}" style="fill:var(--acc);font-weight:600">goal ${fmt(target)}</text>${mk}<text x="${W-R}" y="${H-12}" text-anchor="end">tickets / month</text></svg>`;
+ box.innerHTML=`<svg role="img" aria-label="Monthly commission by tickets sold">${g}<path d="${area}" fill="var(--new)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--new)" stroke-width="2.5"/><line x1="${L}" x2="${W-R}" y1="${y(target)}" y2="${y(target)}" stroke="var(--acc)" stroke-width="1.5"/><text x="${L+8}" y="${y(target)-8}" style="fill:var(--ink);font-weight:600">goal ${fmt(target)}</text>${mk}<text x="${W-R}" y="${H-12}" text-anchor="end">tickets / month</text></svg>`;
 }
 const roL=new ResizeObserver(drawLadder);roL.observe($('ladderFig'));
 
