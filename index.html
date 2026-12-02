@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commission Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, money tool shown to new consultants on a call
+   IDEA a sports-federation style scoreboard: pick your target, see the tickets it takes
+   PICTURE a climbing staircase of monthly pay vs tickets sold, your target marked on it
+   COLOUR sky field on top, white below, ink navy, orange for the point that matters
+   TYPE Outfit 600 display + Inter text
+   LAYOUT laptop: sky band with goal + result, then chart left / breakdown right; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sky:light-dark(#4fb3e8,#16466b);--skyink:light-dark(#0b2340,#ffffff);--soft:light-dark(#eef6fc,#12243a);--line:light-dark(#d5e3ef,#24405f);--mute:light-dark(#4d6178,#9fb2c8);--acc:#ff7a1a;--new:light-dark(#2a8fd0,#5cbcf0);--bq:light-dark(#9fd6f5,#2f6f99);--ret:light-dark(#10223a,#e8eef6);--bon:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3vw,34px);font-weight:600;margin-bottom:8px}
+h3{font-size:20px;font-weight:600}
+p{margin:.4em 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--sky);color:var(--skyink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem)}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.lede{font-size:17px;max-width:34em;margin-top:12px}
+.goal label{font-weight:600;display:block;margin-bottom:6px}
+.goalnum{font-family:Outfit;font-size:clamp(48px,7vw,80px);font-weight:700;line-height:1;white-space:nowrap}
+.goalnum small{font-size:.32em;font-weight:500}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+.tabs button{font:600 15px Inter;padding:10px 14px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--skyink);color:var(--sky)}
+.answer{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px 28px;border-top:2px solid currentColor;padding-top:16px}
+.answer div{font-size:15px}
+.answer b{display:block;font-family:Outfit;font-size:clamp(30px,3.4vw,42px);font-weight:700;line-height:1.1;margin-bottom:4px}
+.answer b small{font-size:.5em;font-weight:600;margin-left:.25em;white-space:nowrap}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.cap{font-size:14px;color:var(--mute)}
+.nudge{background:var(--acc);color:#1a0d00;border-radius:10px;padding:12px 16px;font-weight:600;margin-top:12px}
+.parts .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:12px 0}
+.parts .bar{grid-column:1/-1;height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.parts .bar i{display:block;height:100%}
+.parts .v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.parts .note{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}
+details.panel summary{cursor:pointer;font-weight:600;min-height:32px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;margin-top:10px}
+.ctl label{font-size:14px}
+.ctl output{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctl input{grid-column:1/-1;height:32px}
+.ctl.off{opacity:.45}
+select{font:16px Inter;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.alt{background:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:clamp(20px,3vw,44px);align-items:start}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.ladder .step{display:grid;grid-template-columns:10em minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ladder .step b{font-family:Outfit;font-size:18px}
+.ladder .step small{display:block;color:var(--mute);font-size:13px}
+.ladder .track{height:22px;background:var(--soft);border-radius:4px;overflow:hidden;display:flex}
+.ladder .track i{display:block;height:100%}
+.ladder .amt{font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px}
+.q{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.q p{font-weight:500}
+.q button{display:block;width:100%;text-align:left;font:15px Inter;padding:10px 12px;margin-top:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.q button.ok{border-color:#1f9d55;background:color-mix(in srgb,#1f9d55 14%,var(--bg))}
+.q button.no{border-color:#d2452f;background:color-mix(in srgb,#d2452f 12%,var(--bg))}
+.q .why{font-size:14px;color:var(--mute);margin-top:10px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:4px 32px}
+.gloss dt{font-weight:600;margin-top:14px}
+.gloss dd{margin:2px 0 0;color:var(--mute);font-size:15px}
+.fine{font-size:13px;color:var(--mute);max-width:70em}
+@media(max-width:860px){.hero .top,.main,.two{grid-template-columns:minmax(0,1fr)}.ladder .step{grid-template-columns:7.5em minmax(0,1fr) 5em}}
+@media(prefers-reduced-motion:no-preference){.parts .bar i,.ladder .track i{transition:width .35s}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>How much do you want to earn?</h1>
+    <p class="lede">Pick a monthly goal. We'll show how many tickets it takes, and where those sales come from: new leads, the Bonus Queue and clients you bring yourself.</p>
+   </div>
+   <div class="goal">
+    <label for="target">My monthly goal</label>
+    <div class="goalnum" id="targetOut">$1,500 <small>/ month</small></div>
+    <input type="range" id="target" min="300" max="6000" step="100" value="1500" aria-label="Monthly earnings goal">
+   </div>
+  </div>
+  <div class="tabs" id="stages" role="group" aria-label="Your stage"></div>
+  <div class="answer" id="answer"></div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap main">
+  <div>
+   <h2>More tickets, bigger percentage</h2>
+   <p class="cap">Your monthly pay for every number of tickets sold. Each jump is a new level: your percentage on new clients rises on <b>all</b> of them, not just the extra.</p>
+   <div class="fig" id="ladderFig"></div>
+   <div class="nudge" id="nudge"></div>
+  </div>
+  <div>
+   <h3>Where your money comes from</h3>
+   <div class="parts" id="parts"></div>
+   <div class="panel">
+    <h3 style="font-size:17px">Your sales mix</h3>
+    <p class="cap" id="mixNote"></p>
+    <div class="ctl"><label for="bq">Bonus Queue clients</label><output id="bqO"></output><input type="range" id="bq" min="0" max="100" step="5" value="40"></div>
+    <div class="ctl"><label for="ref">Referrals you bring</label><output id="refO"></output><input type="range" id="ref" min="0" max="100" step="5" value="10"></div>
+    <div class="ctl" id="retWrap"><label for="ret">Returning clients</label><output id="retO"></output><input type="range" id="ret" min="0" max="100" step="5" value="0"></div>
+    <p class="cap" id="newShare"></p>
+   </div>
+   <details class="panel">
+    <summary>Adjust the assumptions</summary>
+    <div class="ctl"><label for="avg">Average profit per ticket</label><output id="avgO"></output><input type="range" id="avg" min="100" max="500" step="10" value="220"></div>
+    <div class="ctl"><label for="conv">Conversion (new leads who buy)</label><output id="convO"></output><input type="range" id="conv" min="5" max="35" step="1" value="15"></div>
+    <div class="ctl"><label for="tcs">Tickets sold with Travel Care</label><output id="tcsO"></output><input type="range" id="tcs" min="0" max="100" step="5" value="60"></div>
+    <div class="ctl"><label for="dp">DreamPass Plus sold / month</label><output id="dpO"></output><input type="range" id="dp" min="0" max="12" step="1" value="0"></div>
+    <div class="ctl"><label for="hot">Hotels sold / month</label><output id="hotO"></output><input type="range" id="hot" min="0" max="10" step="1" value="0"></div>
+    <div class="ctl"><label for="grade">Lead grade (set by the system, from month 3)</label><select id="grade"><option value="1">Grade 1</option><option value="2" selected>Grade 2</option><option value="3">Grade 3</option><option value="4">Grade 4</option></select></div>
+   </details>
+  </div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap two">
+  <div>
+   <h2>Start with the Bonus Queue. Grow your own clients.</h2>
+   <p>In your first two months you live on new leads and the <b>Bonus Queue</b>, which pays a flat 20% and never runs out. Every client you serve well can send you friends (23%), and from month 3 they start buying again from you.</p>
+   <div class="ctl"><label for="leads">New leads per day</label><output id="leadsO"></output><input type="range" id="leads" min="1" max="8" step="0.5" value="3.5"></div>
+   <div class="ctl"><label for="bqd">Bonus Queue sales per day</label><output id="bqdO"></output><input type="range" id="bqd" min="0" max="3" step="0.25" value="0.5"></div>
+   <div class="ctl"><label for="refr">Friends each client refers per year</label><output id="refrO"></output><input type="range" id="refr" min="0" max="1" step="0.1" value="0.3"></div>
+   <div class="ctl"><label for="rep">From month 3: each client buys again, times per year</label><output id="repO"></output><input type="range" id="rep" min="0" max="3" step="0.25" value="1"></div>
+   <p class="cap" id="snowNote"></p>
+  </div>
+  <div>
+   <h3 id="snowTitle">Your first 24 months</h3>
+   <div class="legend"><span style="--c:var(--new)">New leads</span><span style="--c:var(--bq)">Bonus Queue</span><span style="--c:var(--ret)">Referrals &amp; returning</span><span style="--c:var(--bon)">Bonuses</span></div>
+   <div class="fig" id="snowFig" style="min-height:340px"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>One month of work, at every stage</h2>
+  <p class="cap" id="ladderCap"></p>
+  <div class="ladder" id="career"></div>
+  <p class="fine" style="margin-top:14px">Months 1–2 are a starter boost: simple rates and a flat 20% on every Bonus Queue sale. From month 3 rates depend on volume, and returning clients start paying a fixed 23%+. The goal for your first two months: reach about 15 tickets a month and ask every happy client for a referral.</p>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>Quick check: do you get it?</h2>
+  <div class="quiz" id="quiz"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>The words, in plain language</h2>
+  <dl class="gloss">
+   <dt>Profit (GP)</dt><dd>What the company earns on a sale after the ticket cost. Around $220 per ticket on average. Your pay is a percentage of this.</dd>
+   <dt>Conversion</dt><dd>Out of 100 new leads you talk to, how many buy. 15% = 15 out of 100. Bonus Queue, referral and returning clients don't count here.</dd>
+   <dt>Bonus Queue (BQ)</dt><dd>Extra leads you can take any time, on top of your 3–4 daily leads. Months 1–2: a flat 20% on each sale. From month 3: your normal rate plus 5% on flight profit.</dd>
+   <dt>Referral</dt><dd>A friend or relative sent to you by a client who already bought from you. Fixed 23% from day one.</dd>
+   <dt>Returning client</dt><dd>A client who bought from you before and comes back. Fixed 23% (25% after a year, 27% at Elite).</dd>
+   <dt>Diamond Return</dt><dd>A top loyal client. Fixed 25–30%.</dd>
+   <dt>Travel Care (TCS)</dt><dd>Travel Care Service added to a ticket. Sell it on 60%+ of tickets to unlock the higher rate.</dd>
+   <dt>DreamPass Plus (DP+)</dt><dd>A membership you can offer. Sell 5, 7 or 10 a month for an extra $100, $150 or $200.</dd>
+   <dt>Hotels</dt><dd>Sell 4, 6 or 8 hotels a month for an extra $100, $150 or $200.</dd>
+   <dt>Lead grade</dt><dd>From month 3 the system sorts leads into Grades 1–4 by source and country. You don't choose it; higher grades pay a bit more.</dd>
+   <dt>Performance fee</dt><dd>A cash bonus when you hit 20% conversion, 60% Travel Care and a profit target in the same month.</dd>
+  </dl>
+ </div>
+</section>
+
+<footer class="band alt">
+ <div class="wrap fine">
+  <p>Estimates based on the ITM scheme dated 1 Feb 2026, with 22 working days a month. Assumptions: your level is set by total monthly profit from all sources; new-lead profit is paid at that level's rate; months 1–2 Bonus Queue profit at a flat 20%, later at the level rate + 5% (all BQ profit treated as flight profit); referral and returning profit at the fixed rate. Not shown: caps on exchanges (20%), refunds (15%), business class, groups and MP sales (20%), split sales and Diamond Return. Your actual pay follows the official scheme.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+const pct=f=>Math.round(f*100)+'%';
+const DAYS=22;
+const STAGES=[{k:'s02',name:'Months 1–2',ret:23},{k:'s312',name:'Months 3–12',ret:23},{k:'s1y',name:'Year 1+',ret:25},{k:'el',name:'Elite (2 years+)',ret:27}];
+const MIX={s02:{bq:40,ref:10,ret:0},s312:{bq:20,ref:10,ret:40},s1y:{bq:10,ref:10,ret:50},el:{bq:10,ref:15,ret:50}};
+const S02={th:[0,500,1000,1500,2000],g:[12,12,15,18,20],b:[10,10,10,15,17],fg:[0,50,75,100,150],fb:[0,25,50,75,100],bq:20};
+const T={th312:[0,1000,2000,3000,5000,7000,10000],th1y:[0,1500,2500,3500,5500,7500,11000],
+ r:[[2,4,3,5,4,6,7,9],[5,7,5.25,7.25,5.5,7.5,9,11],[8,10,8.25,10.25,8.5,10.5,12,14],[12,15,13.25,16.25,13.5,16.5,15,18],[15,17,15.25,18.25,15.5,18.5,17,20],[17,20,17.25,20.25,17.5,20.5,18.5,21.5],[20,22,20,22,20,22,22,25]],
+ pf312:[[3000,100],[4000,150],[5000,200]],pf1y:[[4000,150],[5000,200],[6000,250]]};
+const EL={th:[0,2500,3500,5000,7500,10000,15000],
+ b:[[2,5,8,12,15,17,20],[3,5.25,8.25,13.25,15.25,17.25,20],[4,5.5,8.5,13.5,15.5,17.5,20],[7,9,12,15,17,18.5,22]],
+ m:[[4,7,10,15,17,20,22],[5,7.25,10.25,16.25,18.25,20.25,22],[6,7.5,10.5,16.5,18.5,20.5,22],[9,11,14,18,20,21.5,25]],
+ t:[[4,7,10,18,20,22,24],[5,7.25,10.25,18.25,20.25,22.25,24.25],[6,7.5,10.5,18.5,20.5,22.5,24.5],[9,11,14,20,22,24,26]]};
+const idx=(th,v)=>{let i=0;th.forEach((x,k)=>{if(v>=x)i=k});return i};
+const tierFee=(list,n)=>{let f=0;list.forEach(([m,v])=>{if(n>=m)f=v});return f};
+let stage='s02';
+
+function base(){return{avg:+$('avg').value,conv:+$('conv').value,tcs:+$('tcs').value,dp:+$('dp').value,hot:+$('hot').value,grade:+$('grade').value}}
+function withMix(o,m){return{...o,bq:m.bq/100,ref:m.ref/100,ret:m.ret/100}}
+
+function pay(st,tickets,o){
+ const s=STAGES.find(x=>x.k===st),gp=tickets*o.avg,g=o.grade-1,ret=st==='s02'?0:o.ret;
+ const bqGP=gp*o.bq,refGP=gp*(o.ref+ret),newGP=Math.max(0,gp-bqGP-refGP);
+ let rate,lvl,bonus=0,bits=[],bqRate;
+ if(st==='s02'){lvl=idx(S02.th,gp);const good=o.conv>=15;rate=(good?S02.g:S02.b)[lvl];bqRate=S02.bq;const f=(good?S02.fg:S02.fb)[lvl];if(f){bonus+=f;bits.push('volume fee '+fmt(f))}}
+ else if(st==='el'){lvl=idx(EL.th,gp);const c=o.conv>=20?2:o.conv>=14?1:0,t=o.tcs>=60?2:o.tcs>=55?1:0;rate=(c===0||t===0)?EL.b[g][lvl]:(c===2&&t===2)?EL.t[g][lvl]:EL.m[g][lvl];bqRate=rate+5;if(o.conv>=20&&o.tcs>=60){bonus+=250;bits.push('performance $250')}}
+ else{const th=st==='s312'?T.th312:T.th1y;lvl=idx(th,gp);const good=o.tcs>=60&&o.conv>=15;rate=T.r[lvl][g*2+(good?1:0)];bqRate=rate+5;if(o.conv>=20&&o.tcs>=60){const f=tierFee(st==='s312'?T.pf312:T.pf1y,gp);if(f){bonus+=f;bits.push('performance '+fmt(f))}}}
+ if(st!=='s02'){const d=o.conv>=20?tierFee([[5,100],[7,150],[10,200]],o.dp):0;if(d){bonus+=d;bits.push('DreamPass+ '+fmt(d))}const h=o.conv>=10?tierFee([[4,100],[6,150],[8,200]],o.hot):0;if(h){bonus+=h;bits.push('hotels '+fmt(h))}}
+ const newPay=newGP*rate/100,bqPay=bqGP*bqRate/100,refPay=refGP*s.ret/100;
+ return{gp,newGP,bqGP,refGP,rate,bqRate,retRate:s.ret,newPay,bqPay,refPay,bonus,bits,lvl,total:newPay+bqPay+refPay+bonus};
+}
+function need(st,target,o){for(let t=0;t<=600;t++){if(pay(st,t,o).total>=target)return t}return null}
+
+function loadMix(){const m=MIX[stage];['bq','ref','ret'].forEach(k=>$(k).value=m[k]);const s02=stage==='s02';$('ret').disabled=s02;$('retWrap').classList.toggle('off',s02);
+ $('mixNote').textContent=s02?'In months 1–2 you have no returning clients yet. You sell to new leads, Bonus Queue clients (flat 20%) and friends your clients send you (23%).':'Share of your sales from each source. The rest are new leads.';}
+function stageTabs(){$('stages').innerHTML=STAGES.map(s=>`<button type="button" data-k="${s.k}" aria-pressed="${s.k===stage}">${s.name}</button>`).join('');}
+$('stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stage=b.dataset.k;stageTabs();loadMix();render()});
+['bq','ref','ret'].forEach(k=>$(k).addEventListener('input',()=>{const m=MIX[stage];m[k]=+$(k).value;const sum=m.bq+m.ref+m.ret;if(sum>100){m[k]-=sum-100;$(k).value=m[k]}}));
+
+let ladderData=null;
+function drawLadder(){
+ const box=$('ladderFig');if(!ladderData)return;const W=box.clientWidth,H=box.clientHeight,{pts,t,target,xmax,ymax}=ladderData;
+ const L=52,R=14,Tp=16,B=34,iw=W-L-R,ih=H-Tp-B,x=v=>L+v/xmax*iw,y=v=>Tp+ih-v/ymax*ih;
+ let d=`M${x(0)},${y(0)}`;pts.forEach((p,i)=>{if(i)d+=`H${x(i)}V${y(p)}`});d+=`H${x(xmax)}`;
+ const area=d+`V${y(0)}H${x(0)}Z`,step=ymax>4000?1000:ymax>2000?500:250;let g='';
+ for(let v=0;v<=ymax;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+ const xs=xmax>80?20:xmax>40?10:5;for(let v=0;v<=xmax;v+=xs)if(W>520||v%(xs*2)===0)g+=`<text x="${x(v)}" y="${H-12}" text-anchor="middle">${v}</text>`;
+ let mk='';if(t!==null){const tx=x(t),ty=y(pts[t]),r=tx>W*.6;mk=`<line x1="${tx}" x2="${tx}" y1="${ty}" y2="${y(0)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${tx}" cy="${ty}" r="7" fill="var(--acc)" stroke="var(--bg)" stroke-width="3"/><text x="${tx+(r?-12:12)}" y="${ty-12}" text-anchor="${r?'end':'start'}" style="fill:var(--ink);font-weight:600">${t} tickets → ${fmt(pts[t])}</text>`}
+ box.innerHTML=`<svg role="img" aria-label="Monthly pay by tickets sold">${g}<path d="${area}" fill="var(--new)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--new)" stroke-width="2.5"/><line x1="${L}" x2="${W-R}" y1="${y(target)}" y2="${y(target)}" stroke="var(--acc)" stroke-width="1.5"/><text x="${L+8}" y="${y(target)-8}" style="fill:var(--acc);font-weight:600">goal ${fmt(target)}</text>${mk}<text x="${W-R}" y="${H-12}" text-anchor="end">tickets / month</text></svg>`;
+}
+const roL=new ResizeObserver(drawLadder);roL.observe($('ladderFig'));
+
+let snowData=null;
+function drawSnow(){
+ const box=$('snowFig');if(!snowData)return;const W=box.clientWidth,H=box.clientHeight,L=48,R=8,Tp=26,B=28,iw=W-L-R,ih=H-Tp-B;
+ const max=Math.max(...snowData.map(m=>m.total))*1.08||1,bw=iw/24,y=v=>Tp+ih-v/max*ih;let g='';
+ const step=max>4000?1000:max>2000?500:250;for(let v=0;v<=max;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+ [[0,2,'Months 1–2'],[2,12,'Months 3–12'],[12,24,'Year 1+']].forEach(([a,b,n])=>{g+=`<line x1="${L+a*bw+1}" x2="${L+b*bw-2}" y1="10" y2="10" stroke="var(--mute)"/><text x="${L+a*bw+2}" y="${Tp-2}">${W<520&&a===0?'1–2':n}</text>`});
+ snowData.forEach((m,i)=>{const x=L+i*bw+bw*.15,w=bw*.7;let b0=0;[[m.newPay,'var(--new)'],[m.bqPay,'var(--bq)'],[m.refPay,'var(--ret)'],[m.bonus,'var(--bon)']].forEach(([v,c])=>{if(v>0){g+=`<rect x="${x}" y="${y(b0+v)}" width="${w}" height="${y(b0)-y(b0+v)}" fill="${c}"/>`;b0+=v}});if((i+1)%(W<520?6:3)===0||i===0)g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${i+1}</text>`});
+ box.innerHTML=`<svg role="img" aria-label="Monthly pay over 24 months">${g}</svg>`;
+}
+const roS=new ResizeObserver(drawSnow);roS.observe($('snowFig'));
+
+function render(){
+ const b=base(),m=MIX[stage],o=withMix(b,m),target=+$('target').value,s02=stage==='s02';
+ $('targetOut').innerHTML=`${fmt(target)} <small>/ month</small>`;
+ $('avgO').textContent=fmt(b.avg);$('convO').textContent=b.conv+'%';$('tcsO').textContent=b.tcs+'%';$('dpO').textContent=b.dp;$('hotO').textContent=b.hot;
+ $('bqO').textContent=m.bq+'%';$('refO').textContent=m.ref+'%';$('retO').textContent=(s02?0:m.ret)+'%';
+ const newSh=1-o.bq-o.ref-(s02?0:o.ret);$('newShare').textContent=`New leads: ${pct(newSh)} of your sales.`;
+ const t=need(stage,target,o),sn=STAGES.find(s=>s.k===stage).name;
+ if(t===null){$('answer').innerHTML=`<div><b>Out of range</b>Try a lower goal or a later stage.</div>`;$('parts').innerHTML='';$('nudge').textContent='';}
+ else{const p=pay(stage,t,o),nT=t*newSh,bqT=t*o.bq,leads=nT/(b.conv/100)/DAYS;
+  $('answer').innerHTML=`<div><b>${t}<small>tickets</small></b>a month in ${sn}</div><div><b>${(t/DAYS).toFixed(1)}<small>a day</small></b>over ${DAYS} working days</div><div><b>${leads.toFixed(1)}<small>leads a day</small></b>to sell ${Math.round(nT)} new-lead tickets; you get 3–4 a day</div><div><b>${(bqT/DAYS).toFixed(1)}<small>BQ a day</small></b>${Math.round(bqT)} Bonus Queue sales a month</div><div><b>${fmt(p.total)}</b>your pay at that level</div>`;
+  const parts=[['New leads',p.newPay,'var(--new)',`${fmt(p.newGP)} profit × ${p.rate}%`],['Bonus Queue',p.bqPay,'var(--bq)',`${fmt(p.bqGP)} profit × ${s02?'flat ':''}${p.bqRate}%${s02?'':' (your rate + 5%)'}`],[s02?'Referrals you bring':'Referrals & returning clients',p.refPay,'var(--ret)',`${fmt(p.refGP)} profit × fixed ${p.retRate}%`],['Bonuses',p.bonus,'var(--bon)',p.bits.length?p.bits.join(' + '):s02?'Volume fee starts at $500 profit':'Reach 20% conversion and 60% Travel Care to unlock']];
+  $('parts').innerHTML=parts.map(([n,v,c,note])=>`<div class="row"><span>${n}</span><span class="v">${fmt(v)}</span><div class="bar"><i style="width:${p.total?v/p.total*100:0}%;background:${c}"></i></div><span class="note">${note}</span></div>`).join('');
+  let t2=t+1;while(t2<600&&pay(stage,t2,o).lvl===p.lvl)t2++;
+  const n=pay(stage,t2,o);$('nudge').textContent=t2<600?`Sell ${t2-t} more ticket${t2-t>1?'s':''} (${t2} total) and your rate on new leads jumps to ${n.rate}%: ${fmt(n.total)} a month, +${fmt(n.total-p.total)}.`:`You're at the top rate. Every extra ticket now pays the maximum.`;}
+ const xmax=Math.max(40,Math.ceil(((t||40)*1.6)/10)*10),pts=[];for(let i=0;i<=xmax;i++)pts.push(pay(stage,i,o).total);
+ ladderData={pts,t,target,xmax,ymax:Math.max(target,pts[xmax])*1.1};drawLadder();
+ // growth over 24 months
+ const leadsD=+$('leads').value,bqD=+$('bqd').value,rep=+$('rep').value,refr=+$('refr').value;
+ $('leadsO').textContent=leadsD;$('bqdO').textContent=bqD;$('repO').textContent=rep;$('refrO').textContent=refr;
+ let cum=0;snowData=[];
+ for(let mo=1;mo<=24;mo++){const st=mo<=2?'s02':mo<=12?'s312':'s1y',nT=leadsD*DAYS*b.conv/100,bT=bqD*DAYS,fT=cum*refr/12,rT=mo<=2?0:cum*rep/12,tot=nT+bT+fT+rT;
+  const p=pay(st,tot,{...b,bq:tot?bT/tot:0,ref:tot?fT/tot:0,ret:tot?rT/tot:0});snowData.push({...p,share:tot?(fT+rT)/tot:0});cum+=nT+bT;}
+ drawSnow();
+ const m1=snowData[0],m12=snowData[11],m24=snowData[23];
+ $('snowTitle').textContent=`Same effort every day: ${fmt(m1.total)} in month 1, ${fmt(m12.total)} in month 12, ${fmt(m24.total)} in month 24`;
+ $('snowNote').textContent=`Same ${leadsD} new leads and ${bqD} Bonus Queue sales a day the whole time. By month 12, ${pct(m12.share)} of your sales come from your own clients; by month 24, ${pct(m24.share)}.`;
+ // stages compared
+ const work=25,rows=STAGES.map(s=>({s,p:pay(s.k,work,withMix(b,MIX[s.k])),m:MIX[s.k]})),mx=Math.max(...rows.map(r=>r.p.total));
+ $('ladderCap').textContent=`Same ${work} tickets a month (${fmt(work*b.avg)} profit) at every stage, with that stage's typical mix of sources. Change a stage's mix above and this updates.`;
+ $('career').innerHTML=rows.map(({s,p,m})=>`<div class="step"><div><b>${s.name}</b><small>BQ ${m.bq}% · referrals ${m.ref}% · returning ${s.k==='s02'?0:m.ret}%</small></div><div class="track" title="${fmt(p.total)}"><i style="width:${p.newPay/mx*100}%;background:var(--new)"></i><i style="width:${p.bqPay/mx*100}%;background:var(--bq)"></i><i style="width:${p.refPay/mx*100}%;background:var(--ret)"></i><i style="width:${p.bonus/mx*100}%;background:var(--bon)"></i></div><div class="amt">${fmt(p.total)}</div></div>`).join('');
+}
+
+const Q=[
+ {q:'What does "15% conversion" mean?',a:['You keep 15% of the ticket price','15 out of 100 new leads you talk to buy','15% of your clients come back'],c:1,w:'Conversion only counts your new leads. Bonus Queue and referral sales are paid at their own fixed rates.'},
+ {q:'Month 1, you have $1,200 profit so far and 15% conversion. A new lead and a Bonus Queue client each bring $220 profit. Which pays you more?',a:['The new lead','The Bonus Queue client','The same'],c:1,w:'New lead at your level: 15% × $220 = $33. Bonus Queue: flat 20% × $220 = $44. In months 1–2, the Bonus Queue is your best friend.'},
+ {q:'A happy client sends you their sister. She buys a ticket with $220 profit. What do you earn?',a:['$22','$33','About $51'],c:2,w:'Referrals pay a fixed 23% from day one: 23% × $220 = $50.60. Always ask happy clients who else is travelling.'},
+ {q:'Month 5. You have $2,900 profit (Grade 2, 20% conversion, 60% Travel Care). One more $220 ticket takes you to $3,120. What do you gain?',a:['About $22','About $36','About $310'],c:2,w:'At $2,900 you earn 10.25% = $297. At $3,120 it\'s 16.25% on everything = $507, plus a $100 performance fee. One ticket, about +$310.'}
+];
+$('quiz').innerHTML=Q.map((x,i)=>`<div class="q" data-i="${i}"><p>${x.q}</p>${x.a.map((a,j)=>`<button type="button" data-j="${j}">${a}</button>`).join('')}<div class="why" hidden>${x.w}</div></div>`).join('');
+$('quiz').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const card=bt.closest('.q'),x=Q[+card.dataset.i];card.querySelectorAll('button').forEach(k=>{k.classList.remove('ok','no');if(+k.dataset.j===x.c)k.classList.add('ok')});if(+bt.dataset.j!==x.c)bt.classList.add('no');card.querySelector('.why').hidden=false});
+
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',render));
+stageTabs();loadMix();render();
+}
+</script>
+</body>
+</html>
