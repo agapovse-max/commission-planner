@@ -6,7 +6,7 @@
 <title>Commission Planner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work, money tool shown to new consultants on a call
    IDEA a sports-federation style scoreboard: pick your target, see the tickets it takes
@@ -80,6 +80,13 @@ select{font:16px Inter;padding:8px;border-radius:8px;border:1px solid var(--line
 .fine{font-size:13px;color:var(--mute);max-width:70em}
 @media(max-width:860px){.hero .top,.main,.two{grid-template-columns:minmax(0,1fr)}.ladder .step{grid-template-columns:7.5em minmax(0,1fr) 5em}}
 @media(prefers-reduced-motion:no-preference){.parts .bar i,.ladder .track i{transition:width .35s}}
+/* Trevolution look: white, ink, brand yellow, Montserrat */
+:root{--ink:light-dark(#10131a,#eef0f4);--bg:light-dark(#ffffff,#10131a);--soft:light-dark(#f5f7fa,#181c25);--line:light-dark(#ebeef5,#2a303c);--mute:light-dark(#62666e,#a6aab2);--acc:#ffd13f;--new:light-dark(#10131a,#eef0f4);--bq:light-dark(#a6aab2,#5d6370);--ret:#ffd13f;--bon:#2e9935;--sky:light-dark(#f5f7fa,#181c25);--skyink:light-dark(#10131a,#ffffff)}
+*{font-family:Montserrat,Arial,sans-serif}
+.panel,.q,.nudge{border-radius:20px}
+.nudge{color:#10131a}
+.answer{border-top-width:1px}
+.q button{border-radius:14px}
 </style>
 </head>
 <body>
