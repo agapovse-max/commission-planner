@@ -73,15 +73,6 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
 .gloss dt{font-weight:600;margin-top:14px}
 .gloss dd{margin:2px 0 0;color:var(--mute);font-size:15px}
 .fine{font-size:13px;color:var(--mute);max-width:70em}
-.bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:16px}
-.bcard{background:var(--soft);border-radius:24px;padding:18px 20px}
-.bcard h3{font-size:17px}
-.bcard .sub{font-size:13px;color:var(--mute);margin:2px 0 10px}
-.bcard table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-.bcard th{font-weight:600;color:var(--mute);font-size:12px;text-align:right;padding:4px 0}
-.bcard th:first-child,.bcard td:first-child{text-align:left}
-.bcard td{text-align:right;padding:6px 0;border-top:1px solid var(--line)}
-.bcard tr.pay td{font-weight:700}
 @media(max-width:860px){.hero .top,.main,.two{grid-template-columns:minmax(0,1fr)}.hero,.alt{margin-inline:8px;border-radius:24px}}
 @media(prefers-reduced-motion:no-preference){.parts .bar i{transition:width .35s}}
 </style>
@@ -137,15 +128,6 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
     <div class="ctl"><label for="grade">Lead grade (set by the system, from month 3)</label><select id="grade"><option value="1">Grade 1</option><option value="2" selected>Grade 2</option><option value="3">Grade 3</option><option value="4">Grade 4</option></select></div>
    </details>
   </div>
- </div>
-</section>
-
-<section class="band" id="bench">
- <div class="wrap">
-  <h2>What active agents really earn</h2>
-  <p class="cap">Agents who take 40+ new leads a month (about 2–3 a day), from recent company data, rounded. Most agents work far less: half take fewer than 10 new leads a month. Commission is estimated with this page's calculator: new leads only, Grade 2, no Bonus Queue, referrals or returning clients.</p>
-  <div class="bench" id="benchCards"></div>
-  <p class="fine" style="margin-top:14px">From month 3 your rate depends on monthly profit, conversion and Travel Care. Reaching 15% conversion and Travel Care on 60% of sales moves you to the higher column, and referrals and returning clients add a fixed 23%+ on top.</p>
  </div>
 </section>
 
@@ -314,14 +296,6 @@ $('quiz').innerHTML=Q.map((x,i)=>`<div class="q" data-i="${i}"><p>${x.q}</p>${x.
 $('quiz').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const card=bt.closest('.q'),x=Q[+card.dataset.i];card.querySelectorAll('button').forEach(k=>{k.classList.remove('ok','no');if(+k.dataset.j===x.c)k.classList.add('ok')});if(+bt.dataset.j!==x.c)bt.classList.add('no');card.querySelector('.why').hidden=false});
 
 document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',render));
-const BENCH=[
- {name:'Month 1',st:'s02',leads:55,conv:7,tcs:40,sales:[3,6,9],gp:[350,850,1550]},
- {name:'Month 2',st:'s02',leads:60,conv:11,tcs:40,sales:[6,9,15],gp:[1050,2000,3900]},
- {name:'Months 3–6',st:'s312',leads:60,conv:12,tcs:55,sales:[7,11,17],gp:[1150,2850,4500]},
- {name:'Months 7–12',st:'s312',leads:62,conv:12,tcs:60,sales:[8,11,17],gp:[1550,2550,4400]}];
-function renderBench(){$('benchCards').innerHTML=BENCH.map(b=>{const pays=b.sales.map((n,i)=>pay(b.st,n,{avg:b.gp[i]/n,conv:b.conv,tcs:b.tcs,dp:0,hot:0,grade:2,bq:0,ref:0,ret:0}).total);
- return `<div class="bcard"><h3>${b.name}</h3><p class="sub">~${b.leads} new leads a month · ${b.conv}% conversion · Travel Care ${b.tcs}%</p><table><tr><th></th><th>Typical</th><th>Top 25%</th><th>Top 10%</th></tr><tr><td>Sales</td>${b.sales.map(v=>`<td>${v}</td>`).join('')}</tr><tr><td>Profit</td>${b.gp.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr><tr class="pay"><td>Commission</td>${pays.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr></table></div>`}).join('')}
-renderBench();
 stageTabs();loadMix();render();
 }
 </script>
