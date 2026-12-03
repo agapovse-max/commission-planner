@@ -62,12 +62,6 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:clamp(20px,3vw,44px);align-items:start}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
-.ladder .step{display:grid;grid-template-columns:10em minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.ladder .step b{font-family:var(--font);font-size:18px}
-.ladder .step small{display:block;color:var(--mute);font-size:13px}
-.ladder .track{height:22px;background:var(--bg);border-radius:999px;overflow:hidden;display:flex}
-.ladder .track i{display:block;height:100%}
-.ladder .amt{font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px}
 .q{border:1px solid var(--line);border-radius:24px;padding:18px;background:var(--bg)}
 .q p{font-weight:500}
@@ -88,8 +82,8 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
 .bcard th:first-child,.bcard td:first-child{text-align:left}
 .bcard td{text-align:right;padding:6px 0;border-top:1px solid var(--line)}
 .bcard tr.pay td{font-weight:700}
-@media(max-width:860px){.hero .top,.main,.two{grid-template-columns:minmax(0,1fr)}.ladder .step{grid-template-columns:7.5em minmax(0,1fr) 5em}.hero,.alt{margin-inline:8px;border-radius:24px}}
-@media(prefers-reduced-motion:no-preference){.parts .bar i,.ladder .track i{transition:width .35s}}
+@media(max-width:860px){.hero .top,.main,.two{grid-template-columns:minmax(0,1fr)}.hero,.alt{margin-inline:8px;border-radius:24px}}
+@media(prefers-reduced-motion:no-preference){.parts .bar i{transition:width .35s}}
 </style>
 </head>
 <body>
@@ -116,7 +110,7 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
 <section class="band">
  <div class="wrap main">
   <div>
-   <h2>More tickets, higher commission rate</h2>
+   <h2>More sales, higher commission rate</h2>
    <p class="cap">Your estimated monthly commission for each number of sales. Each step is a new commission tier: the higher rate applies to <b>all</b> your new-lead profit for the month, not just the extra.</p>
    <div class="fig" id="ladderFig"></div>
    <div class="nudge" id="nudge"></div>
@@ -137,7 +131,7 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
     <div class="ctl"><label for="days">Active days per month (your choice)</label><output id="daysO"></output><input type="range" id="days" min="4" max="30" step="1" value="22"></div>
     <div class="ctl"><label for="avg">Average profit per sale</label><output id="avgO"></output><input type="range" id="avg" min="100" max="500" step="10" value="220"></div>
     <div class="ctl"><label for="conv">Conversion (new leads who buy)</label><output id="convO"></output><input type="range" id="conv" min="5" max="35" step="1" value="15"></div>
-    <div class="ctl"><label for="tcs">Tickets sold with Travel Care</label><output id="tcsO"></output><input type="range" id="tcs" min="0" max="100" step="5" value="60"></div>
+    <div class="ctl"><label for="tcs">Sales with Travel Care</label><output id="tcsO"></output><input type="range" id="tcs" min="0" max="100" step="5" value="60"></div>
     <div class="ctl"><label for="dp">DreamPass Plus sold / month</label><output id="dpO"></output><input type="range" id="dp" min="0" max="12" step="1" value="0"></div>
     <div class="ctl"><label for="hot">Hotels sold / month</label><output id="hotO"></output><input type="range" id="hot" min="0" max="10" step="1" value="0"></div>
     <div class="ctl"><label for="grade">Lead grade (set by the system, from month 3)</label><select id="grade"><option value="1">Grade 1</option><option value="2" selected>Grade 2</option><option value="3">Grade 3</option><option value="4">Grade 4</option></select></div>
@@ -177,15 +171,6 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
 </section>
 
 <section class="band">
- <div class="wrap">
-  <h2>The same month's sales, at every stage</h2>
-  <p class="cap" id="ladderCap"></p>
-  <div class="ladder" id="career"></div>
-  <p class="fine" style="margin-top:14px">Months 1–2 have a starter scheme: simpler rates and a flat 20% on every Bonus Queue sale. From month 3, rates depend on monthly volume and returning clients earn a fixed 23%+. A useful benchmark: about 12 sales a month puts you in the $3,000+ profit tier from month 3.</p>
- </div>
-</section>
-
-<section class="band alt">
  <div class="wrap">
   <h2>Quick check: do you get it?</h2>
   <div class="quiz" id="quiz"></div>
@@ -317,10 +302,6 @@ function render(){
  const m1=snowData[0],m12=snowData[11],m24=snowData[23];
  $('snowTitle').textContent=`At the same activity level: about ${fmt(m1.total)} in month 1, ${fmt(m12.total)} in month 12, ${fmt(m24.total)} in month 24`;
  $('snowNote').textContent=`Assumes the same activity every month (${leadsD} new clients and ${bqD} Bonus Queue calls per active day). By month 12, about ${pct(m12.share)} of sales come from your own clients; by month 24, about ${pct(m24.share)}.`;
- // stages compared
- const work=25,rows=STAGES.map(s=>({s,p:pay(s.k,work,withMix(b,MIX[s.k])),m:MIX[s.k]})),mx=Math.max(...rows.map(r=>r.p.total));
- $('ladderCap').textContent=`Same ${work} sales a month (${fmt(work*b.avg)} profit) at every stage, with that stage's typical mix of sources. Change a stage's mix above and this updates.`;
- $('career').innerHTML=rows.map(({s,p,m})=>`<div class="step"><div><b>${s.name}</b><small>BQ ${m.bq}% · referrals ${m.ref}% · returning ${s.k==='s02'?0:m.ret}%</small></div><div class="track" title="${fmt(p.total)}"><i style="width:${p.newPay/mx*100}%;background:var(--new)"></i><i style="width:${p.bqPay/mx*100}%;background:var(--bq)"></i><i style="width:${p.refPay/mx*100}%;background:var(--ret)"></i><i style="width:${p.bonus/mx*100}%;background:var(--bon)"></i></div><div class="amt">${fmt(p.total)}</div></div>`).join('');
 }
 
 const Q=[
