@@ -79,6 +79,15 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
 .gloss dt{font-weight:600;margin-top:14px}
 .gloss dd{margin:2px 0 0;color:var(--mute);font-size:15px}
 .fine{font-size:13px;color:var(--mute);max-width:70em}
+.bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:16px}
+.bcard{background:var(--soft);border-radius:24px;padding:18px 20px}
+.bcard h3{font-size:17px}
+.bcard .sub{font-size:13px;color:var(--mute);margin:2px 0 10px}
+.bcard table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.bcard th{font-weight:600;color:var(--mute);font-size:12px;text-align:right;padding:4px 0}
+.bcard th:first-child,.bcard td:first-child{text-align:left}
+.bcard td{text-align:right;padding:6px 0;border-top:1px solid var(--line)}
+.bcard tr.pay td{font-weight:700}
 @media(max-width:860px){.hero .top,.main,.two{grid-template-columns:minmax(0,1fr)}.ladder .step{grid-template-columns:7.5em minmax(0,1fr) 5em}.hero,.alt{margin-inline:8px;border-radius:24px}}
 @media(prefers-reduced-motion:no-preference){.parts .bar i,.ladder .track i{transition:width .35s}}
 </style>
@@ -91,12 +100,12 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
    <div>
     <span class="chip">Commission planner · Call to Book</span>
     <h1>How much do you want to earn?</h1>
-    <p class="lede">Pick a monthly goal. See how many tickets it takes and where those sales can come from: new leads, the Bonus Queue and clients you bring yourself.</p>
+    <p class="lede">Pick a monthly goal. See how many sales it takes and where those sales can come from: new leads, the Bonus Queue and clients you bring yourself.</p>
    </div>
    <div class="goal">
     <label for="target">My monthly goal</label>
-    <div class="goalnum" id="targetOut">$1,500 <small>/ month</small></div>
-    <input type="range" id="target" min="300" max="6000" step="100" value="1500" aria-label="Monthly earnings goal">
+    <div class="goalnum" id="targetOut">$400 <small>/ month</small></div>
+    <input type="range" id="target" min="100" max="6000" step="50" value="400" aria-label="Monthly earnings goal">
    </div>
   </div>
   <div class="tabs" id="stages" role="group" aria-label="Your stage"></div>
@@ -108,7 +117,7 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
  <div class="wrap main">
   <div>
    <h2>More tickets, higher commission rate</h2>
-   <p class="cap">Your estimated monthly commission for each number of tickets. Each step is a new commission tier: the higher rate applies to <b>all</b> your new-lead profit for the month, not just the extra.</p>
+   <p class="cap">Your estimated monthly commission for each number of sales. Each step is a new commission tier: the higher rate applies to <b>all</b> your new-lead profit for the month, not just the extra.</p>
    <div class="fig" id="ladderFig"></div>
    <div class="nudge" id="nudge"></div>
   </div>
@@ -126,7 +135,7 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
    <details class="panel">
     <summary>Adjust the assumptions</summary>
     <div class="ctl"><label for="days">Active days per month (your choice)</label><output id="daysO"></output><input type="range" id="days" min="4" max="30" step="1" value="22"></div>
-    <div class="ctl"><label for="avg">Average profit per ticket</label><output id="avgO"></output><input type="range" id="avg" min="100" max="500" step="10" value="220"></div>
+    <div class="ctl"><label for="avg">Average profit per sale</label><output id="avgO"></output><input type="range" id="avg" min="100" max="500" step="10" value="220"></div>
     <div class="ctl"><label for="conv">Conversion (new leads who buy)</label><output id="convO"></output><input type="range" id="conv" min="5" max="35" step="1" value="15"></div>
     <div class="ctl"><label for="tcs">Tickets sold with Travel Care</label><output id="tcsO"></output><input type="range" id="tcs" min="0" max="100" step="5" value="60"></div>
     <div class="ctl"><label for="dp">DreamPass Plus sold / month</label><output id="dpO"></output><input type="range" id="dp" min="0" max="12" step="1" value="0"></div>
@@ -137,12 +146,21 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
  </div>
 </section>
 
+<section class="band" id="bench">
+ <div class="wrap">
+  <h2>What active agents really earn</h2>
+  <p class="cap">Agents who take 40+ new leads a month (about 2–3 a day), from recent company data, rounded. Most agents work far less: half take fewer than 10 new leads a month. Commission is estimated with this page's calculator: new leads only, Grade 2, no Bonus Queue, referrals or returning clients.</p>
+  <div class="bench" id="benchCards"></div>
+  <p class="fine" style="margin-top:14px">From month 3 your rate depends on monthly profit, conversion and Travel Care. Reaching 15% conversion and Travel Care on 60% of sales moves you to the higher column, and referrals and returning clients add a fixed 23%+ on top.</p>
+ </div>
+</section>
+
 <section class="band alt">
  <div class="wrap two">
   <div>
    <h2>New leads first, Bonus Queue on top. Then your own clients.</h2>
    <p>In your first two months, most of your sales come from new leads. The <b>Bonus Queue</b> is a pool of cold leads you can call as much as you like: most won't answer and only about 1 in 400 buys, but each sale pays a flat 20%. Clients you serve well may refer friends (23%), and from month 3 they can come back to buy again.</p>
-   <div class="ctl"><label for="leads">New clients you take per active day</label><output id="leadsO"></output><input type="range" id="leads" min="1" max="8" step="0.5" value="3.5"></div>
+   <div class="ctl"><label for="leads">New clients you take per active day</label><output id="leadsO"></output><input type="range" id="leads" min="0.5" max="8" step="0.5" value="2.5"></div>
    <p class="cap" id="leadsNote"></p>
    <div class="ctl"><label for="bqd">Bonus Queue clients you contact per active day</label><output id="bqdO"></output><input type="range" id="bqd" min="0" max="100" step="5" value="30"></div>
    <p class="cap" id="bqNote"></p>
@@ -163,7 +181,7 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
   <h2>The same month's sales, at every stage</h2>
   <p class="cap" id="ladderCap"></p>
   <div class="ladder" id="career"></div>
-  <p class="fine" style="margin-top:14px">Months 1–2 have a starter scheme: simpler rates and a flat 20% on every Bonus Queue sale. From month 3, rates depend on monthly volume and returning clients earn a fixed 23%+. A useful benchmark: about 15 tickets a month puts you in the $3,000+ profit tier from month 3.</p>
+  <p class="fine" style="margin-top:14px">Months 1–2 have a starter scheme: simpler rates and a flat 20% on every Bonus Queue sale. From month 3, rates depend on monthly volume and returning clients earn a fixed 23%+. A useful benchmark: about 12 sales a month puts you in the $3,000+ profit tier from month 3.</p>
  </div>
 </section>
 
@@ -178,13 +196,13 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
  <div class="wrap">
   <h2>The words, in plain language</h2>
   <dl class="gloss">
-   <dt>Profit (GP)</dt><dd>What the company earns on a sale after the ticket cost. Around $220 per ticket on average. Your commission is a percentage of this.</dd>
+   <dt>Profit (GP)</dt><dd>What the company earns on a sale after the ticket cost. Around $200–300 per sale on average. Your commission is a percentage of this.</dd>
    <dt>Conversion</dt><dd>Out of 100 new leads you talk to, how many buy. 15% = 15 out of 100. Bonus Queue, referral and returning clients don't count here.</dd>
    <dt>Bonus Queue (BQ)</dt><dd>Cold leads you can choose to call, on top of the new leads typically available each day. Most won't answer: about 1 in 400 buys in months 1–2. Months 1–2: a flat 20% on each sale. From month 3: your normal rate plus 5% on flight profit.</dd>
    <dt>Referral</dt><dd>A friend or relative sent to you by a client who already bought from you. Fixed 23% from day one.</dd>
    <dt>Returning client</dt><dd>A client who bought from you before and comes back. Fixed 23% (25% after a year, 27% at Elite).</dd>
    <dt>Diamond Return</dt><dd>A top loyal client. Fixed 25–30%.</dd>
-   <dt>Travel Care (TCS)</dt><dd>Travel Care Service added to a ticket. Sell it on 60%+ of tickets to unlock the higher rate.</dd>
+   <dt>Travel Care (TCS)</dt><dd>Travel Care Service added to a ticket. Sell it on 60%+ of sales to unlock the higher rate.</dd>
    <dt>DreamPass Plus (DP+)</dt><dd>A membership you can offer. Sell 5, 7 or 10 a month for an extra $100, $150 or $200.</dd>
    <dt>Hotels</dt><dd>Sell 4, 6 or 8 hotels a month for an extra $100, $150 or $200.</dd>
    <dt>Lead grade</dt><dd>From month 3 the system sorts leads into Grades 1–4 by source and country. You don't choose it; higher grades earn a slightly higher rate.</dd>
@@ -208,6 +226,8 @@ const pct=f=>Math.round(f*100)+'%';
 const STAGES=[{k:'s02',name:'Months 1–2',ret:23},{k:'s312',name:'Months 3–12',ret:23},{k:'s1y',name:'Year 1+',ret:25},{k:'el',name:'Elite (2 years+)',ret:27}];
 const MIX={s02:{bq:15,ref:10,ret:0},s312:{bq:10,ref:10,ret:40},s1y:{bq:5,ref:10,ret:50},el:{bq:5,ref:15,ret:50}};
 // Bonus Queue = cold leads. Share of BQ leads that buy (recent company data): months 1-2 vs later
+// Typical values by stage (recent company data, active agents): conversion %, Travel Care %, profit per sale
+const DEF={s02:{conv:10,tcs:40,avg:210},s312:{conv:12,tcs:55,avg:260},s1y:{conv:12,tcs:60,avg:260},el:{conv:12,tcs:60,avg:260}};
 const BQC={s02:0.26,later:0.38};const bqConv=st=>st==='s02'?BQC.s02:BQC.later;
 const S02={th:[0,500,1000,1500,2000],g:[12,12,15,18,20],b:[10,10,10,15,17],fg:[0,50,75,100,150],fb:[0,25,50,75,100],bq:20};
 const T={th312:[0,1000,2000,3000,5000,7000,10000],th1y:[0,1500,2500,3500,5500,7500,11000],
@@ -237,7 +257,7 @@ function pay(st,tickets,o){
 }
 function need(st,target,o){for(let t=0;t<=600;t++){if(pay(st,t,o).total>=target)return t}return null}
 
-function loadMix(){const m=MIX[stage];['bq','ref','ret'].forEach(k=>$(k).value=m[k]);const s02=stage==='s02';$('ret').disabled=s02;$('retWrap').classList.toggle('off',s02);
+function loadMix(){const m=MIX[stage],df=DEF[stage];['conv','tcs','avg'].forEach(k=>$(k).value=df[k]);['bq','ref','ret'].forEach(k=>$(k).value=m[k]);const s02=stage==='s02';$('ret').disabled=s02;$('retWrap').classList.toggle('off',s02);
  $('mixNote').textContent=s02?'In months 1–2 you have no returning clients yet. Your sources are new leads, Bonus Queue clients (flat 20%) and referrals from your own clients (23%).':'Share of your sales from each source. The rest are new leads.';}
 function stageTabs(){$('stages').innerHTML=STAGES.map(s=>`<button type="button" data-k="${s.k}" aria-pressed="${s.k===stage}">${s.name}</button>`).join('');}
 $('stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stage=b.dataset.k;stageTabs();loadMix();render()});
@@ -251,8 +271,8 @@ function drawLadder(){
  const area=d+`V${y(0)}H${x(0)}Z`,step=ymax>4000?1000:ymax>2000?500:250;let g='';
  for(let v=0;v<=ymax;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
  const xs=xmax>80?20:xmax>40?10:5;for(let v=0;v<=xmax;v+=xs)if(W>520||v%(xs*2)===0)g+=`<text x="${x(v)}" y="${H-12}" text-anchor="middle">${v}</text>`;
- let mk='';if(t!==null){const tx=x(t),ty=y(pts[t]),r=tx>W*.6;mk=`<line x1="${tx}" x2="${tx}" y1="${ty}" y2="${y(0)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${tx}" cy="${ty}" r="7" fill="var(--acc)" stroke="var(--bg)" stroke-width="3"/><text x="${tx+(r?-12:12)}" y="${ty-12}" text-anchor="${r?'end':'start'}" style="fill:var(--ink);font-weight:600">${t} tickets → ${fmt(pts[t])}</text>`}
- box.innerHTML=`<svg role="img" aria-label="Monthly commission by tickets sold">${g}<path d="${area}" fill="var(--new)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--new)" stroke-width="2.5"/><line x1="${L}" x2="${W-R}" y1="${y(target)}" y2="${y(target)}" stroke="var(--acc)" stroke-width="1.5"/><text x="${L+8}" y="${y(target)-8}" style="fill:var(--ink);font-weight:600">goal ${fmt(target)}</text>${mk}<text x="${W-R}" y="${H-12}" text-anchor="end">tickets / month</text></svg>`;
+ let mk='';if(t!==null){const tx=x(t),ty=y(pts[t]),r=tx>W*.6;mk=`<line x1="${tx}" x2="${tx}" y1="${ty}" y2="${y(0)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${tx}" cy="${ty}" r="7" fill="var(--acc)" stroke="var(--bg)" stroke-width="3"/><text x="${tx+(r?-12:12)}" y="${ty-12}" text-anchor="${r?'end':'start'}" style="fill:var(--ink);font-weight:600">${t} sales → ${fmt(pts[t])}</text>`}
+ box.innerHTML=`<svg role="img" aria-label="Monthly commission by sales">${g}<path d="${area}" fill="var(--new)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--new)" stroke-width="2.5"/><line x1="${L}" x2="${W-R}" y1="${y(target)}" y2="${y(target)}" stroke="var(--acc)" stroke-width="1.5"/><text x="${L+8}" y="${y(target)-8}" style="fill:var(--ink);font-weight:600">goal ${fmt(target)}</text>${mk}<text x="${W-R}" y="${H-12}" text-anchor="end">sales / month</text></svg>`;
 }
 const roL=new ResizeObserver(drawLadder);roL.observe($('ladderFig'));
 
@@ -277,11 +297,11 @@ function render(){
  const t=need(stage,target,o),sn=STAGES.find(s=>s.k===stage).name;
  if(t===null){$('answer').innerHTML=`<div><b>Out of range</b>Try a lower goal or a later stage.</div>`;$('parts').innerHTML='';$('nudge').textContent='';}
  else{const p=pay(stage,t,o),nT=t*newSh,bqT=t*o.bq,leads=nT/(b.conv/100)/DAYS;
-  $('answer').innerHTML=`<div><b>${t}<small>tickets</small></b>a month in ${sn}</div><div><b>${(t/DAYS).toFixed(1)}<small>per active day</small></b>based on ${DAYS} active days a month (you choose)</div><div><b>${leads.toFixed(1)}<small>new clients to take per active day</small></b>for about ${Math.round(nT)} new-lead sales a month at ${b.conv}% conversion; typically 3–4 new leads a day are available</div><div><b>${Math.round(bqT/(bqConv(stage)/100)/DAYS)}<small>Bonus Queue clients to contact per active day</small></b>for about ${Math.round(bqT)} Bonus Queue sales a month: cold leads, about 1 in ${Math.round(100/bqConv(stage))} buys</div><div><b>${fmt(p.total)}</b>your estimated commission</div>`;
+  $('answer').innerHTML=`<div><b>${t}<small>sales</small></b>a month in ${sn}</div><div><b>${(t/DAYS).toFixed(1)}<small>per active day</small></b>based on ${DAYS} active days a month (you choose)</div><div><b>${leads.toFixed(1)}<small>new clients to take per active day</small></b>for about ${Math.round(nT)} new-lead sales a month at ${b.conv}% conversion; typically 3–4 new leads a day are available</div><div><b>${Math.round(bqT/(bqConv(stage)/100)/DAYS)}<small>Bonus Queue clients to contact per active day</small></b>for about ${Math.round(bqT)} Bonus Queue sales a month: cold leads, about 1 in ${Math.round(100/bqConv(stage))} buys</div><div><b>${fmt(p.total)}</b>your estimated commission</div>`;
   const parts=[['New leads',p.newPay,'var(--new)',`${fmt(p.newGP)} profit × ${p.rate}%`],['Bonus Queue',p.bqPay,'var(--bq)',`${fmt(p.bqGP)} profit × ${s02?'flat ':''}${p.bqRate}%${s02?'':' (your rate + 5%)'}`],[s02?'Referrals you bring':'Referrals & returning clients',p.refPay,'var(--ret)',`${fmt(p.refGP)} profit × fixed ${p.retRate}%`],['Additional fees',p.bonus,'var(--bon)',p.bits.length?p.bits.join(' + '):s02?'Volume fee starts at $500 profit':'Reach 20% conversion and 60% Travel Care to qualify']];
   $('parts').innerHTML=parts.map(([n,v,c,note])=>`<div class="row"><span>${n}</span><span class="v">${fmt(v)}</span><div class="bar"><i style="width:${p.total?v/p.total*100:0}%;background:${c}"></i></div><span class="note">${note}</span></div>`).join('');
   let t2=t+1;while(t2<600&&pay(stage,t2,o).lvl===p.lvl)t2++;
-  const n=pay(stage,t2,o);$('nudge').textContent=t2<600?`Sell ${t2-t} more ticket${t2-t>1?'s':''} (${t2} total) to reach the next tier: your new-lead rate becomes ${n.rate}%, about ${fmt(n.total)} a month (+${fmt(n.total-p.total)}).`:`You're in the top tier. Every extra ticket earns the highest rate.`;}
+  const n=pay(stage,t2,o);$('nudge').textContent=t2<600?`Make ${t2-t} more sale${t2-t>1?'s':''} (${t2} total) to reach the next tier: your new-lead rate becomes ${n.rate}%, about ${fmt(n.total)} a month (+${fmt(n.total-p.total)}).`:`You're in the top tier. Every extra sale earns the highest rate.`;}
  const xmax=Math.max(40,Math.ceil(((t||40)*1.6)/10)*10),pts=[];for(let i=0;i<=xmax;i++)pts.push(pay(stage,i,o).total);
  ladderData={pts,t,target,xmax,ymax:Math.max(target,pts[xmax])*1.1};drawLadder();
  // growth over 24 months
@@ -299,20 +319,28 @@ function render(){
  $('snowNote').textContent=`Assumes the same activity every month (${leadsD} new clients and ${bqD} Bonus Queue calls per active day). By month 12, about ${pct(m12.share)} of sales come from your own clients; by month 24, about ${pct(m24.share)}.`;
  // stages compared
  const work=25,rows=STAGES.map(s=>({s,p:pay(s.k,work,withMix(b,MIX[s.k])),m:MIX[s.k]})),mx=Math.max(...rows.map(r=>r.p.total));
- $('ladderCap').textContent=`Same ${work} tickets a month (${fmt(work*b.avg)} profit) at every stage, with that stage's typical mix of sources. Change a stage's mix above and this updates.`;
+ $('ladderCap').textContent=`Same ${work} sales a month (${fmt(work*b.avg)} profit) at every stage, with that stage's typical mix of sources. Change a stage's mix above and this updates.`;
  $('career').innerHTML=rows.map(({s,p,m})=>`<div class="step"><div><b>${s.name}</b><small>BQ ${m.bq}% · referrals ${m.ref}% · returning ${s.k==='s02'?0:m.ret}%</small></div><div class="track" title="${fmt(p.total)}"><i style="width:${p.newPay/mx*100}%;background:var(--new)"></i><i style="width:${p.bqPay/mx*100}%;background:var(--bq)"></i><i style="width:${p.refPay/mx*100}%;background:var(--ret)"></i><i style="width:${p.bonus/mx*100}%;background:var(--bon)"></i></div><div class="amt">${fmt(p.total)}</div></div>`).join('');
 }
 
 const Q=[
- {q:'What does "15% conversion" mean?',a:['You keep 15% of the ticket price','15 out of 100 new leads you talk to buy','15% of your clients come back'],c:1,w:'Conversion only counts your new leads. Bonus Queue and referral sales are paid at their own fixed rates.'},
+ {q:'What does "15% conversion" mean?',a:['You keep 15% of the price','15 out of 100 new leads you talk to buy','15% of your clients come back'],c:1,w:'Conversion only counts your new leads. Bonus Queue and referral sales are paid at their own fixed rates.'},
  {q:'Month 1, you have $1,200 profit so far and 15% conversion. A new lead and a Bonus Queue client each bring $220 profit. Which earns you more commission?',a:['The new lead','The Bonus Queue client','The same'],c:1,w:'New lead at your level: 15% × $220 = $33. Bonus Queue: flat 20% × $220 = $44. Each Bonus Queue sale pays more, but they are rare: cold leads, about 1 in 400 buys.'},
- {q:'A satisfied client refers their sister to you. She buys a ticket with $220 profit. What do you earn?',a:['$22','$33','About $51'],c:2,w:'Referrals earn a fixed 23% from day one: 23% × $220 = $50.60. Tip: ask satisfied clients if anyone else is travelling.'},
- {q:'Month 5. You have $2,900 profit (Grade 2, 20% conversion, 60% Travel Care). One more $220 ticket takes you to $3,120. What do you gain?',a:['About $22','About $36','About $310'],c:2,w:'At $2,900 you earn 10.25% = $297. At $3,120 it\'s 16.25% on everything = $507, plus a $100 performance-based fee. One ticket, about +$310.'}
+ {q:'A satisfied client refers their sister to you. She buys a trip with $220 profit. What do you earn?',a:['$22','$33','About $51'],c:2,w:'Referrals earn a fixed 23% from day one: 23% × $220 = $50.60. Tip: ask satisfied clients if anyone else is travelling.'},
+ {q:'Month 5. You have $2,900 profit (Grade 2, 20% conversion, 60% Travel Care). One more $220 sale takes you to $3,120. What do you gain?',a:['About $22','About $36','About $310'],c:2,w:'At $2,900 you earn 10.25% = $297. At $3,120 it\'s 16.25% on everything = $507, plus a $100 performance-based fee. One sale, about +$310.'}
 ];
 $('quiz').innerHTML=Q.map((x,i)=>`<div class="q" data-i="${i}"><p>${x.q}</p>${x.a.map((a,j)=>`<button type="button" data-j="${j}">${a}</button>`).join('')}<div class="why" hidden>${x.w}</div></div>`).join('');
 $('quiz').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const card=bt.closest('.q'),x=Q[+card.dataset.i];card.querySelectorAll('button').forEach(k=>{k.classList.remove('ok','no');if(+k.dataset.j===x.c)k.classList.add('ok')});if(+bt.dataset.j!==x.c)bt.classList.add('no');card.querySelector('.why').hidden=false});
 
 document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',render));
+const BENCH=[
+ {name:'Month 1',st:'s02',leads:55,conv:7,tcs:40,sales:[3,6,9],gp:[350,850,1550]},
+ {name:'Month 2',st:'s02',leads:60,conv:11,tcs:40,sales:[6,9,15],gp:[1050,2000,3900]},
+ {name:'Months 3–6',st:'s312',leads:60,conv:12,tcs:55,sales:[7,11,17],gp:[1150,2850,4500]},
+ {name:'Months 7–12',st:'s312',leads:62,conv:12,tcs:60,sales:[8,11,17],gp:[1550,2550,4400]}];
+function renderBench(){$('benchCards').innerHTML=BENCH.map(b=>{const pays=b.sales.map((n,i)=>pay(b.st,n,{avg:b.gp[i]/n,conv:b.conv,tcs:b.tcs,dp:0,hot:0,grade:2,bq:0,ref:0,ret:0}).total);
+ return `<div class="bcard"><h3>${b.name}</h3><p class="sub">~${b.leads} new leads a month · ${b.conv}% conversion · Travel Care ${b.tcs}%</p><table><tr><th></th><th>Typical</th><th>Top 25%</th><th>Top 10%</th></tr><tr><td>Sales</td>${b.sales.map(v=>`<td>${v}</td>`).join('')}</tr><tr><td>Profit</td>${b.gp.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr><tr class="pay"><td>Commission</td>${pays.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr></table></div>`}).join('')}
+renderBench();
 stageTabs();loadMix();render();
 }
 </script>
