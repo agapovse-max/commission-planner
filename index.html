@@ -52,11 +52,12 @@ svg text{font:13px var(--font);fill:var(--mute);paint-order:stroke;stroke:var(--
 .feats b{display:block;color:var(--ink);font-size:14px}
 .soon .chip{display:table;margin:0 0 8px;font-size:12px;padding:4px 10px}
 .nudge{background:var(--acc);color:#10131a;border-radius:20px;padding:12px 16px;font-weight:600;margin-top:12px}
-.parts .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:12px 0}
-.parts .bar{grid-column:1/-1;height:12px;background:var(--soft);border-radius:999px;overflow:hidden}
+.partsh{font-size:clamp(22px,2.4vw,26px)}
+.parts .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:18px 0;font-size:18px;align-items:baseline}
+.parts .bar{grid-column:1/-1;height:18px;background:var(--soft);border-radius:999px;overflow:hidden}
 .parts .bar i{display:block;height:100%}
-.parts .v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.parts .note{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.parts .v{font-size:24px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.parts .note{grid-column:1/-1;font-size:15px;color:var(--mute)}
 .panel{background:var(--soft);border:0;border-radius:24px;padding:20px 22px;margin-top:14px}
 details.panel summary{cursor:pointer;font-weight:600;min-height:32px}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;margin-top:10px}
@@ -115,7 +116,7 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
    <div class="nudge" id="nudge"></div>
   </div>
   <div>
-   <h3>Where your commission comes from</h3>
+   <h3 class="partsh">Where your commission comes from</h3>
    <div class="parts" id="parts"></div>
    <div class="panel">
     <h3 style="font-size:17px">Your sales mix</h3>
