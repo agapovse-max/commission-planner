@@ -32,6 +32,9 @@ p{margin:.4em 0}
 .goal label{font-weight:600;display:block;margin-bottom:6px}
 .goalnum{font-family:var(--font);text-decoration:underline 8px var(--acc);text-underline-offset:10px;text-decoration-skip-ink:none;font-size:clamp(48px,7vw,80px);font-weight:700;line-height:1;white-space:nowrap}
 .goalnum small{font-size:.32em;font-weight:500}
+.goalgp{display:inline-block;margin:20px 0 8px;background:var(--bg);border-radius:20px;padding:10px 20px;font-size:14px;font-weight:600}
+.goalgp b{display:block;font-size:30px;font-weight:700;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.goalgp b small{font-size:15px;font-weight:500}
 input[type=range]{width:100%;accent-color:var(--ink);height:44px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
 .tabs button{font:600 15px var(--font);padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:inherit;cursor:pointer;min-height:44px}
@@ -44,6 +47,8 @@ input[type=range]{width:100%;accent-color:var(--ink);height:44px}
 .fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px var(--font);fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .cap{font-size:14px;color:var(--mute)}
+.soon{background:var(--bg);border-radius:20px;padding:14px 18px;margin:16px 0 8px;font-size:15px}
+.soon .chip{display:table;margin:0 0 8px;font-size:12px;padding:4px 10px}
 .nudge{background:var(--acc);color:#10131a;border-radius:20px;padding:12px 16px;font-weight:600;margin-top:12px}
 .parts .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:12px 0}
 .parts .bar{grid-column:1/-1;height:12px;background:var(--soft);border-radius:999px;overflow:hidden}
@@ -90,6 +95,7 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
    <div class="goal">
     <label for="target">My monthly goal</label>
     <div class="goalnum" id="targetOut">$400 <small>/ month</small></div>
+    <div class="goalgp" id="gpNeed" aria-live="polite"></div>
     <input type="range" id="target" min="100" max="6000" step="50" value="400" aria-label="Monthly earnings goal">
    </div>
   </div>
@@ -136,6 +142,7 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
   <div>
    <h2>New leads first, Bonus Queue on top. Then your own clients.</h2>
    <p>In your first two months, most of your sales come from new leads. The <b>Bonus Queue</b> is a pool of cold leads you can call as much as you like: most won't answer and only about 1 in 400 buys, but each sale pays a flat 20%. Clients you serve well may refer friends (23%), and from month 3 they can come back to buy again.</p>
+   <div class="soon"><span class="chip">New</span><b>AI Leads Handling.</b> You also handle AI leads: a safe place to practise the best sales techniques and build confidence on real conversations.</div>
    <div class="ctl"><label for="leads">New clients you take per active day</label><output id="leadsO"></output><input type="range" id="leads" min="0.5" max="8" step="0.5" value="2.5"></div>
    <p class="cap" id="leadsNote"></p>
    <div class="ctl"><label for="bqd">Bonus Queue clients you contact per active day</label><output id="bqdO"></output><input type="range" id="bqd" min="0" max="100" step="5" value="30"></div>
@@ -262,8 +269,9 @@ function render(){
  $('bqO').textContent=m.bq+'%';$('refO').textContent=m.ref+'%';$('retO').textContent=(s02?0:m.ret)+'%';
  const newSh=1-o.bq-o.ref-(s02?0:o.ret);$('newShare').textContent=`New leads: ${pct(newSh)} of your sales.`;
  const t=need(stage,target,o),sn=STAGES.find(s=>s.k===stage).name;
- if(t===null){$('answer').innerHTML=`<div><b>Out of range</b>Try a lower goal or a later stage.</div>`;$('parts').innerHTML='';$('nudge').textContent='';}
+ if(t===null){$('gpNeed').innerHTML='Profit (GP) you need to make<b>Out of range</b>';$('answer').innerHTML=`<div><b>Out of range</b>Try a lower goal or a later stage.</div>`;$('parts').innerHTML='';$('nudge').textContent='';}
  else{const p=pay(stage,t,o),nT=t*newSh,bqT=t*o.bq,leads=nT/(b.conv/100)/DAYS;
+  $('gpNeed').innerHTML=`Profit (GP) you need to make<b>${fmt(t*b.avg)} <small>/ month</small></b>`;
   $('answer').innerHTML=`<div><b>${t}<small>sales</small></b>a month in ${sn}</div><div><b>${(t/DAYS).toFixed(1)}<small>per active day</small></b>based on ${DAYS} active days a month (you choose)</div><div><b>${leads.toFixed(1)}<small>new clients to take per active day</small></b>for about ${Math.round(nT)} new-lead sales a month at ${b.conv}% conversion; typically 3–4 new leads a day are available</div><div><b>${Math.round(bqT/(bqConv(stage)/100)/DAYS)}<small>Bonus Queue clients to contact per active day</small></b>for about ${Math.round(bqT)} Bonus Queue sales a month: cold leads, about 1 in ${Math.round(100/bqConv(stage))} buys</div><div><b>${fmt(p.total)}</b>your estimated commission</div>`;
   const parts=[['New leads',p.newPay,'var(--new)',`${fmt(p.newGP)} profit × ${p.rate}%`],['Bonus Queue',p.bqPay,'var(--bq)',`${fmt(p.bqGP)} profit × ${s02?'flat ':''}${p.bqRate}%${s02?'':' (your rate + 5%)'}`],[s02?'Referrals you bring':'Referrals & returning clients',p.refPay,'var(--ret)',`${fmt(p.refGP)} profit × fixed ${p.retRate}%`],['Additional fees',p.bonus,'var(--bon)',p.bits.length?p.bits.join(' + '):s02?'Volume fee starts at $500 profit':'Reach 20% conversion and 60% Travel Care to qualify']];
   $('parts').innerHTML=parts.map(([n,v,c,note])=>`<div class="row"><span>${n}</span><span class="v">${fmt(v)}</span><div class="bar"><i style="width:${p.total?v/p.total*100:0}%;background:${c}"></i></div><span class="note">${note}</span></div>`).join('');
