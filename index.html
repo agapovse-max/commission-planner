@@ -48,6 +48,8 @@ input[type=range]{width:100%;accent-color:var(--ink);height:44px}
 svg text{font:13px var(--font);fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .cap{font-size:14px;color:var(--mute)}
 .soon{background:var(--bg);border-radius:20px;padding:14px 18px;margin:16px 0 8px;font-size:15px}
+.feats{list-style:none;padding:0;margin:12px 0 2px;display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px 20px;font-size:14px;color:var(--mute)}
+.feats b{display:block;color:var(--ink);font-size:14px}
 .soon .chip{display:table;margin:0 0 8px;font-size:12px;padding:4px 10px}
 .nudge{background:var(--acc);color:#10131a;border-radius:20px;padding:12px 16px;font-weight:600;margin-top:12px}
 .parts .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:12px 0}
@@ -143,7 +145,7 @@ select{font:16px var(--font);padding:8px 14px;border-radius:999px;border:1px sol
    <h2>New leads first, Bonus Queue on top. Then your own clients.</h2>
    <p>In your first two months, most of your sales come from new leads. The <b>Bonus Queue</b> is a pool of cold leads you can call as much as you like: most won't answer and only about 1 in 400 buys, but each sale pays a flat 20%. Clients you serve well may refer friends (23%), and from month 3 they can come back to buy again.</p>
    <div class="soon"><span class="chip">New</span><b>AI Leads Handling.</b> You also handle AI leads: a safe place to practise the best sales techniques and build confidence on real conversations.</div>
-   <div class="soon"><span class="chip">New</span><b>CMS Assistant.</b> Handle your leads with AI help right in CMS: it adds price codes, suggests how to follow up with a client, analyses your calls, helps you find the right way to talk to each customer, and much more.</div>
+   <div class="soon"><span class="chip">New</span><b>CMS Assistant.</b> Handle your leads with AI help right in CMS. It also adds price codes and helps with every step of the sale:<ul class="feats"><li><b>Find Best Fares</b>best flight options for your lead</li><li><b>Building Rapport</b>conversation starters</li><li><b>Hotel Inquiry</b>ask about hotel needs and pitch options</li><li><b>Bundle vs Standalone</b>when to offer a bundle discount</li><li><b>Analyze Calls and Advise</b>deep analysis of your calls</li><li><b>Identifying Pain Points</b>discover client motivations</li><li><b>Pitch Personalization</b>tailor your sales approach</li><li><b>Follow-up Message</b>draft a re-engagement message</li><li><b>Follow-up Questions</b>smart questions to re-engage</li><li><b>Handling Objections</b>objection handling techniques</li><li><b>Closing Strategies</b>effective closing tactics</li></ul></div>
    <div class="ctl"><label for="leads">New clients you take per active day</label><output id="leadsO"></output><input type="range" id="leads" min="0.5" max="8" step="0.5" value="2.5"></div>
    <p class="cap" id="leadsNote"></p>
    <div class="ctl"><label for="bqd">Bonus Queue clients you contact per active day</label><output id="bqdO"></output><input type="range" id="bqd" min="0" max="100" step="5" value="30"></div>
